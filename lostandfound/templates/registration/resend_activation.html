@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Resend verification · Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<div class="form-panel">
+    <p class="eyebrow">EMAIL VERIFICATION</p>
+    <h1>Resend your link</h1>
+    <p class="muted">Enter the college email used for registration. If the account is waiting for verification, we will send another link.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Send verification link</button></form>
+</div>
+{% endblock %}

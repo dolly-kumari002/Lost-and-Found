@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{% if item.type == 'found' and not can_see_private %}Found {{ item.category }}{% else %}{{ item.title }}{% endif %} · Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'home' %}">← Back to all items</a>
+<article class="detail-card">
+    {% if item.image and item.type == 'lost' or item.image and can_see_private %}<img class="detail-image" src="{% url 'item_photo' item.id %}" alt="{{ item.title }}">{% endif %}
+    <div class="detail-copy">
+        <span class="tag {{ item.type }}">{{ item.get_type_display }}</span>
+        {% if item.type == 'found' and not can_see_private %}<h1>Found {{ item.category|lower }}</h1>{% else %}<h1>{{ item.title }}</h1>{% endif %}
+        <p class="detail-meta">{{ item.category }} · {{ item.location }} · {{ item.date_lost_found|date:'F j, Y' }}</p>
+        {% if item.type == 'found' and item.custody_status == 'submitted' %}
+            <p class="notice">Submitted to campus Lost &amp; Found{% if can_see_private and item.submitted_location %} at {{ item.submitted_location }}{% endif %}.</p>
+        {% endif %}
+        {% if submission_form %}
+            <form method="post" action="{% url 'submit_found_item' item.id %}" class="submission-form">
+                {% csrf_token %}<label for="id_location">{{ submission_form.location.label }}</label>{{ submission_form.location }}
+                <button class="button" type="submit">Mark as submitted</button>
+            </form>
+        {% endif %}
+        {% if item.type == 'lost' or can_see_private %}
+            <p>{{ item.description|default:'No extra details were added.'|linebreaksbr }}</p>
+        {% else %}
+            <p class="muted">Some identifying details are kept private for ownership verification.</p>
+        {% endif %}
+        {% if item.type == 'found' and user.is_authenticated and existing_claim and existing_claim.status == 'approved' and not existing_claim_verified %}
+            <a class="button" href="{% url 'submit_claim' item.id %}">Complete ownership verification</a>
+        {% elif item.status == 'open' and item.type == 'found' and item.user != user %}
+            {% if user.is_authenticated %}
+                {% if existing_claim and existing_claim_verified %}<p class="notice">You have already submitted a verified claim. Status: {{ existing_claim.get_status_display }}.</p>
+                {% elif existing_claim %}<a class="button" href="{% url 'submit_claim' item.id %}">Finish ownership verification</a>
+                {% else %}<a class="button" href="{% url 'submit_claim' item.id %}">I think this is mine</a>{% endif %}
+            {% else %}<a class="button" href="{% url 'login' %}?next={% url 'submit_claim' item.id %}">Log in to claim this item</a>{% endif %}
+        {% elif item.user == user %}<p class="muted">This is your report.</p>{% elif item.status != 'open' %}<p class="muted">This report is {{ item.get_status_display|lower }}.</p>{% endif %}
+    </div>
+</article>
+{% if suggestions %}
+<section class="listing">
+    <div class="section-heading"><div><p class="eyebrow">POSSIBLE CONNECTIONS</p><h2>Suggested matches</h2></div></div>
+    <div class="item-grid">
+        {% for suggestion in suggestions %}
+            {% if item.type == 'lost' %}{% with match=suggestion.found_item %}
+                <a class="item-card" href="{% url 'item_detail' match.id %}">
+                    <div class="card-content"><div class="card-top"><span class="tag found">Found</span><span class="date">Match score {{ suggestion.score }}/100</span></div><h3>Found {{ match.category|lower }}</h3><p>{{ match.category }} · {{ match.location }}</p><small>{{ suggestion.match_reasons }}</small></div>
+                </a>
+            {% endwith %}{% else %}{% with match=suggestion.lost_item %}
+                <a class="item-card" href="{% url 'item_detail' match.id %}">
+                    <div class="card-content"><div class="card-top"><span class="tag lost">Lost</span><span class="date">Match score {{ suggestion.score }}/100</span></div><h3>{{ match.title }}</h3><p>{{ match.category }} · {{ match.location }}</p><small>{{ suggestion.match_reasons }}</small></div>
+                </a>
+            {% endwith %}{% endif %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

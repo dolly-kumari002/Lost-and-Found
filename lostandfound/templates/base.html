@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Campus Lost &amp; Found{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">Campus <span>Lost &amp; Found</span></a>
+        <nav>
+            <a href="{% url 'home' %}">Browse</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'report_item' %}">Post an item</a>
+                <a href="{% url 'dashboard' %}">My account</a>
+                {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+                <form class="nav-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}<button class="nav-button" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a class="nav-join" href="{% url 'register' %}">Create account</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page">
+        {% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>Made for our campus community.</footer>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

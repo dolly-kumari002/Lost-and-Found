@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}My account · Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<p class="eyebrow">YOUR ACTIVITY</p><h1>Hi, {{ user.first_name|default:user.username }}</h1>
+<div class="dashboard-columns">
+    <section><div class="section-heading"><h2>My reports</h2><a href="{% url 'report_item' %}">+ Add item</a></div>
+        {% for item in items %}<a class="dashboard-row" href="{% url 'item_detail' item.id %}"><span><strong>{{ item.title }}</strong><small>{{ item.get_type_display }} · {{ item.date_lost_found }}{% if item.type == 'found' %} · {{ item.get_custody_status_display }}{% endif %}</small></span><span class="tag neutral">{{ item.get_status_display }}</span></a>
+        {% empty %}<p class="empty-small">You haven’t posted any items yet.</p>{% endfor %}
+    </section>
+    <section><div class="section-heading"><h2>My claims</h2></div>
+        {% for claim in claims %}<a class="dashboard-row" href="{% url 'item_detail' claim.item.id %}"><span><strong>Found {{ claim.item.category|lower }}</strong><small>Sent {{ claim.created_at|date:'M j, Y' }}</small></span><span class="tag neutral">{{ claim.get_status_display }}</span></a>
+        {% empty %}<p class="empty-small">You haven’t submitted any claims yet.</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

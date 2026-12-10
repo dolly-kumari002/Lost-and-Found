@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Browse items · Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">CAMPUS COMMUNITY BOARD</p>
+    <h1>Lost something?<br><span>Let’s bring it home.</span></h1>
+    <p class="intro">Browse recent reports or add an item you’ve lost or found around campus.</p>
+    <a class="button" href="{% if user.is_authenticated %}{% url 'report_item' %}{% else %}{% url 'login' %}{% endif %}">Post an item <span>→</span></a>
+</section>
+<section class="listing">
+    <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY BOARD</p><h2>Open reports</h2></div><span class="count">{{ total_items }} items</span></div>
+    <form class="filters" method="get">
+        <input type="search" name="q" value="{{ query }}" placeholder="Search names, details, places…" aria-label="Search items">
+        <select name="type" aria-label="Item type">
+            <option value="">Lost and found</option>
+            <option value="lost" {% if selected_type == 'lost' %}selected{% endif %}>Lost</option>
+            <option value="found" {% if selected_type == 'found' %}selected{% endif %}>Found</option>
+        </select>
+        <select name="category" aria-label="Category">
+            <option value="">All categories</option>
+            {% for category in categories %}<option value="{{ category.id }}" {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+        </select>
+        <select name="location" aria-label="Campus location">
+            <option value="">All locations</option>
+            {% for location in locations %}<option value="{{ location.id }}" {% if selected_location == location.id|stringformat:'s' %}selected{% endif %}>{{ location }}</option>{% endfor %}
+        </select>
+        <button class="button" type="submit">Search</button>
+    </form>
+    {% if items %}
+    <div class="item-grid" id="item-grid">{% include 'students/_item_cards.html' with items=items %}</div>
+    {% if page_obj.has_next %}
+    <div class="load-more-row">
+        <a class="button" id="load-more" href="{{ next_page_url }}">Load more items</a>
+        <p id="load-more-status" class="muted" role="status" aria-live="polite">Scroll to load more items</p>
+    </div>
+    {% endif %}
+    {% else %}<div class="empty"><h3>No open reports found</h3><p>Try another search, or be the first to post an item.</p></div>{% endif %}
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'students/infinite_scroll.js' %}" defer></script>{% endblock %}

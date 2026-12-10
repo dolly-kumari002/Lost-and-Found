@@ -1,0 +1,9 @@
+{% for item in items %}
+<a class="item-card" href="{% url 'item_detail' item.id %}">
+    {% if item.image and item.type == 'lost' %}<img class="item-image" src="{% url 'item_photo' item.id %}" alt="{{ item.title }}">{% else %}<div class="image-placeholder">{{ item.category.name|slice:':1'|upper }}</div>{% endif %}
+    <div class="card-content">
+        <div class="card-top"><span class="tag {{ item.type }}">{{ item.get_type_display }}</span>{% if item.type == 'found' and item.custody_status == 'submitted' %}<span class="tag neutral">Submitted</span>{% endif %}<span class="date">{{ item.date_lost_found|date:'M j' }}</span></div>
+        {% if item.type == 'found' %}<h3>Found {{ item.category|lower }}</h3>{% else %}<h3>{{ item.title }}</h3>{% endif %}<p>{{ item.category }} · {{ item.location }}</p>
+    </div>
+</a>
+{% endfor %}

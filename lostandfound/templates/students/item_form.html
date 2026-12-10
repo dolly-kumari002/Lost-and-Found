@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Post an item · Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<div class="form-panel"><p class="eyebrow">HELP THE COMMUNITY</p><h1>Post an item</h1><p class="muted">Share what was lost or found and where it happened. Keep private ownership answers out of the public description.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Publish report</button></form>
+</div>
+{% endblock %}

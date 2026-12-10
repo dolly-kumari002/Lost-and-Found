@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Ownership claim · Campus Lost &amp; Found{% endblock %}
+{% block content %}
+<div class="form-panel"><p class="eyebrow">OWNERSHIP CLAIM</p><h1>Verify your ownership</h1><p class="muted">Answer both private questions. Your answers are used for verification and are not shown on the public board.</p>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Send claim</button></form>
+</div>
+{% endblock %}

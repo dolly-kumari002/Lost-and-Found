@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Create account · Campus Lost &amp; Found{% endblock %}
+{% block content %}<div class="form-panel"><p class="eyebrow">JOIN THE COMMUNITY</p><h1>Create an account</h1>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Create account</button></form>
+    <p class="muted">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+    <p class="muted">Need another verification email? <a href="{% url 'resend_activation' %}">Resend it</a></p>
+</div>{% endblock %}

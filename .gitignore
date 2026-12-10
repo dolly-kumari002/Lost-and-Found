@@ -1,0 +1,13 @@
+venv/
+.env
+lostandfound/.env
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.sqlite3
+media/
+private_media/
+lostandfound/media/
+staticfiles/
+.pytest_cache/
+.idea/
